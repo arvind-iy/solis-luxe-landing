@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' blob:; worker-src blob:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' blob:; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer"><meta name="format-detection" content="telephone=no">
 <title>A private journey</title>
 <meta property="og:title" content="A private journey"><meta property="og:description" content="Made for you by Solis"><meta property="og:image" content="https://solis.luxe/journey/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website">
@@ -26,7 +26,7 @@ h1, h2 { font-size: 34px; line-height: 40px; text-wrap: balance; overflow-wrap: 
 /* the stone */
 .stone { position: relative; overflow: hidden; background: var(--under); }
 .stone canvas { position: absolute; left: 0; top: 0; display: block; } #names { position: absolute; inset: 0; } #names span { position: absolute; white-space: nowrap; line-height: 20px; color: var(--ivory); text-shadow: 0 0 2px var(--under), 0 0 2px var(--under), 0 0 3px var(--under), 0 0 4px var(--under); } #names .quiet { opacity: .7; } #names .under { text-decoration: underline 1px var(--gold); text-underline-offset: 5px; } :root[data-at=whole] #names span { cursor: pointer; }
-.mark { position: absolute; left: var(--mark-left); top: var(--mark-top); height: var(--mark-h); z-index: 2; } .mark img { display: block; height: 100%; } .still { display: block; width: 100%; height: auto; } #rock { display: none; }
+.mark { position: absolute; left: var(--mark-left); top: var(--mark-top); height: var(--mark-h); z-index: 2; } .mark img { display: block; height: 100%; } .still { display: block; width: 100%; height: auto; } #rock, #rock2 { display: none; }
 .live .stone { -webkit-touch-callout: none; position: sticky; top: 0; height: var(--stone); z-index: 2; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .live .still, .live .paper { display: none; } .live .stone canvas, .live #names { opacity: 0; transition: opacity .2s; } .live.on .stone canvas, .live.on #names { opacity: 1; } .live .stone.fade canvas { opacity: 0; } .live:not(.on) .mark { opacity: 0; }
 /* opened by a private link: the stone is there before the page is, so that nothing blinks between the two */
 .linked:not(.on) body { min-height: 100vh; min-height: 100svh; background: var(--rock); } .linked:not(.on) { background: var(--under); } .linked:not(.on) .stone { background: none; }
@@ -40,6 +40,19 @@ html:not(.live) .stone > .mark, html:not(.live) .foot { display: none; }
 .times { margin-top: 10px; } .times > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; padding: 10px 0 9px; border-top: 1px solid var(--line); } .times i { grid-column: 1 / -1; } .between { margin-top: 20px; } .between + .block { margin-top: 20px; }
 .days { margin-top: 30px; } .day { display: grid; grid-template-columns: 30px minmax(0, 1fr); padding: 10px 0 9px; border-top: 1px solid var(--line); } .runs .day { grid-template-columns: 52px minmax(0, 1fr); } .day > span { color: var(--copper); } .day p { margin-top: 2px; } .day[data-away] { cursor: pointer; } .day b { font-weight: 400; color: var(--copper); } .day.on b { text-decoration: underline 1px var(--gold); text-underline-offset: 5px; }
 .note { margin-top: 30px; white-space: pre-line; }
+
+/* what it says at this hour */
+.when { margin-top: 20px; } #now { padding-top: 28px; } #now .words, #now .times { margin-top: 20px; } #now .times + .times { margin-top: 0; border-top: 0; } #now .times:has(+ .times) { border-bottom: 0; } #now .block { margin-top: 20px; } #now .block .soft { margin-top: 5px; } .then { margin-top: 24px; } .then .times { margin-top: 5px; } .then .words { margin-top: 0 !important; } .then h3 { font-size: 16px; line-height: 20px; color: var(--soft); } .paper-link { margin-top: 12px; } .then + .paper-link, .times + .paper-link { margin-top: 16px; } .paper-link + .paper-link { margin-top: 0; }
+.page .word { color: var(--copper); min-height: 44px; text-align: left; } .page .word:hover { text-decoration: underline 1px; text-underline-offset: 5px; }
+#full { position: absolute; inset: 0; z-index: 3; color: var(--ivory); } #full.driver { z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--margin) 40px; font-size: 34px; line-height: 42px; } #full.driver p + p { margin-top: 20px; }
+#full.keep { background: var(--under); display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 16px var(--margin); -webkit-touch-callout: default; } #full.keep img { flex: 1; min-height: 0; max-width: 100%; object-fit: contain; -webkit-user-select: auto; user-select: auto; } #full.keep p { font-size: 16px; line-height: 20px; }
+#title { position: absolute; z-index: 1; color: var(--ivory); white-space: nowrap; pointer-events: none; } #title b { display: block; font-weight: 400; font-size: 34px; line-height: 40px; } #title b + p { margin-top: 12px; } #title.less b { font-size: 22px; line-height: 30px; }
+#names, #way { transition: opacity .35s !important; } .filled #names, .filled #way, .filled .foot::before, .drawn .foot::before { opacity: 0 !important; }
+/* a confirmation */
+.ref { margin-top: 24px; } .ref i { display: block; } .ref button, .ref span { display: block; font-size: 34px; line-height: 44px; text-align: left; overflow-wrap: anywhere; } .ref button::after { content: 'Copy'; font-size: 16px; color: var(--copper); margin-left: 14px; } .ref button.done::after { content: 'Copied'; }
+.facts { margin-top: 16px; display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 7px 16px; align-items: baseline; } .facts i { font-size: 16px; line-height: 20px; } .facts span { overflow-wrap: anywhere; } .facts a { color: var(--copper); } .proof .times { margin-top: 20px; } .proof .block { margin-top: 26px; } .proof .block .times { margin-top: 10px; } .aside { margin-top: 20px; } .aside p { margin-top: 2px; overflow-wrap: anywhere; } .times > [data-paper] { cursor: pointer; } .times > [data-paper] span:first-child { color: var(--copper); }
+html:not(.live) .paper-link, html:not(.live) .ref button::after { display: none; } html:not(.live) #now { display: none; } html:not(.live) .proof[hidden] { display: block !important; }
+body, .page, .foot, .part, .part * { transition: background-color .9s, color .9s, border-color .9s; }
 
 /* the foot: two words, and the one slab */
 .foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; height: calc(var(--foot) + env(safe-area-inset-bottom)); padding: 0 var(--margin) env(safe-area-inset-bottom); background: var(--ground); border-top: 1px solid var(--line); display: flex; align-items: center; gap: 0 18px; }
@@ -59,7 +72,7 @@ html:not(.live) .stone > .mark, html:not(.live) .foot { display: none; }
 @media (min-width: 861px) { html:not(.live) body { max-width: 860px; margin: 0 auto; } }
 @media print {
   @page { size: A4; margin: 0 0 14mm; } html, body { background: #fff; color: #14213f; --ink: #14213f; --soft: #48526b; --copper: #925f2f; --line: #d6dbe6; } .stone { position: static !important; width: 100% !important; height: auto !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .stone canvas, #names, .stone > .mark, .foot, #probe { display: none !important; } .live .paper { display: block; }
-  .page { position: static !important; width: auto !important; padding: 0 16.5mm !important; overflow: visible !important; } .part, .part[hidden] { display: block !important; opacity: 1 !important; padding: 10mm 0 0 !important; } .part + .part { break-inside: avoid-page; } .day, .times > div, .legs li { break-inside: avoid; } h2, h3 { break-after: avoid; }
+  #now, .paper-link, .ref button::after, #title { display: none !important; } .page { position: static !important; width: auto !important; padding: 0 16.5mm !important; overflow: visible !important; } .part, .part[hidden] { display: block !important; opacity: 1 !important; padding: 10mm 0 0 !important; } .part + .part { break-inside: avoid-page; } .day, .times > div, .legs li { break-inside: avoid; } h2, h3 { break-after: avoid; }
 }
 
 /* ==========================================================================
@@ -153,11 +166,11 @@ noscript { display: block; padding: 40px 22px; }
   if (!self.Marks && typeof importScripts === 'function') importScripts('marks.js');
   const OPEN = Marks.at('open'), COVER = Marks.at('cover');   // the mark on a page with a map, and on a cover
   // The logo's own space: its sun and its words, each with room about it. The coast and its two water lines stay out of it.
-  const ROOM = 4.4, ISLE = 16;   // mm of room; an island smaller than ISLE that would lie in that space is left off, whole
+  const ROOM = 4.4, WORDS = 3.1, ISLE = 16;   // mm of room; an island smaller than ISLE that would lie in that space is left off, whole
   // An island small enough to be left off there. On the guests' map, which is seen from far above too, never one more than some 500 km long: a speck, not a country.
   const isle = (sh, size, v) => (v.mark ? size <= 18 && size / v.k / Math.cosh((sh.y0 + sh.y1) / 2) <= 4.5 * RAD : size <= ISLE);
   const markOf = v => (v.bare ? null : v.mark ? v.mark : v.deep ? COVER : v.w > 230 ? Marks.onBand(v.w) : OPEN);
-  const spaceOf = v => { const m = markOf(v), g = v.room || ROOM, r = m && m.sun.r + g; return m ? [{ x0: m.sun.x - r, x1: m.sun.x + r, y0: m.sun.y - r, y1: m.words.y0 }, { x0: m.words.x0 - g, x1: m.words.x1 + g, y0: m.words.y0 - g, y1: m.words.y1 + g }] : []; };
+  const spaceOf = v => { const m = markOf(v), g = v.room || ROOM, r = m && m.sun.r + g; return m ? [{ x0: m.sun.x - r, x1: m.sun.x + r, y0: m.sun.y - r, y1: m.words.y0 }, { x0: m.words.x0 - g, x1: m.words.x1 + g, y0: m.words.y0 - g, y1: m.words.y1 + g }, ...(m.also || []).map(q => ({ x0: q.x0 - WORDS, x1: q.x1 + WORDS, y0: q.y0 - WORDS, y1: q.y1 + WORDS }))] : []; };   // also: the title of the drawing at the end. No coast runs behind it either, but it needs less room about it than the mark
   // Only where no framing can keep a coast from under the logo: there its line thins out as it comes near, and the shade of the sea loses its edge.
   const calm = (m, x, y) => { const d = Math.min(Math.hypot(x - m.sun.x, y - m.sun.y) - m.sun.r - 3, Math.hypot(Math.max(m.words.x0 - 3 - x, 0, x - m.words.x1 - 3), Math.max(m.words.y0 - 3 - y, 0, y - m.words.y1 - 3))), f = d / 12; return f <= 0 ? 0 : f >= 1 ? 1 : f * f * (3 - 2 * f); };
   const PAST = OPEN.x1 + 14.06;   // where the part of the page that belongs to the journey begins
@@ -860,16 +873,22 @@ const Door = (() => {
   /* ---------- going in ---------- */
   async function enter(key, drawn) {
     const html = await file.page(key); if (!html) { kept.drop(`solis.${file.id}`); return false; } kept.set(`solis.${file.id}`, await Lock.keep(Lock.read(KEY), key));
-    const slab = D.ground === 'black' ? await fetchPicture('lapis-wide.jpg') : picture.src;
+    const black = D.ground === 'black', slab = black ? await fetchPicture('lapis-wide.jpg') : picture.src, night = black ? null : fetchPicture('onyx.jpg').catch(() => null); await Promise.race([stowed, pause(1500)]);
     if (drawn && !still.matches) { root.classList.add('leaving'); await pause(760); }
-    done = true; self.SOLIS_LINK = { key: KEY, stone: picture.src, slab, lies: D.lies }; document.open(); document.write(html); document.close(); return true;
+    done = true; self.SOLIS_LINK = { key: KEY, id: file.id, stone: picture.src, slab, lies: D.lies, night }; document.open(); document.write(html); document.close(); return true;
   }
-  const fetchPicture = async f => URL.createObjectURL(await (await fetch(at(f))).blob());
+  const fetchPicture = async f => { const r = await fetch(at(f)); if (!r.ok) throw new Error(r.status); const b = await r.blob(); stow(f, b); return URL.createObjectURL(b); };
+  /* For an aeroplane, or a road with no signal: this phone keeps the door, the stone and the shut file as they came, and js/signal.js
+     gives them back when the site cannot be reached. The file stays shut; the key is in the link and is not kept. */
+  let stowed = Promise.resolve(); const TYPES = { bin: 'application/octet-stream', jpg: 'image/jpeg', html: 'text/html; charset=utf-8' };
+  function stow(name, body) { if (!self.caches) return; stowed = Promise.all([stowed, caches.open('solis').then(c => c.put(at(name), new Response(body, { headers: { 'Content-Type': TYPES[name.split('.').pop()] || TYPES.html } })))]).catch(() => {}); }
+  async function ready4() { try { if (!navigator.serviceWorker || !self.caches) return; await navigator.serviceWorker.register(at('signal.js'), { scope: at('./') }); const r = await fetch(at('./'), { cache: 'no-cache' }); if (r.ok && !r.redirected) stow('./', await r.blob()); } catch { /* it then needs a signal, as before */ } }
+  const forget = name => { if (self.caches) caches.open('solis').then(c => c.delete(at(name))).catch(() => {}); };
   async function begin() {
     measure(); const key = Lock.read(KEY);
     if (location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { location.replace(`https:${location.href.slice(5)}`); return; }
     if (!key) return words('This page is private', 'It opens from the link Solis sent you. Press that link, or copy all of it.');
-    let bytes; try { const r = await fetch(at(`${await Lock.name(key)}.bin?${Date.now()}`), { cache: 'no-store' }); if (r.status === 404) return words('This link has closed', 'Solis will gladly send you a new one.'); if (!r.ok) throw new Error(r.status); bytes = new Uint8Array(await r.arrayBuffer()); file = await Lock.open(key, bytes); if (!file) return words('This link has closed', 'Solis will gladly send you a new one.'); D = file.door; root.classList.toggle('black', D.ground === 'black'); picture = new Image(); picture.src = await fetchPicture(D.ground === 'black' ? 'onyx.jpg' : 'lapis.jpg'); await picture.decode(); }
+    let bytes; try { const shut = `${await Lock.name(key)}.bin`, r = await fetch(at(`${shut}?${Date.now()}`), { cache: 'no-store' }); if (r.status === 404) { forget(shut); kept.drop(`solis.${shut.slice(0, -4)}`); kept.drop(`solis.seen.${shut.slice(0, -4)}`); return words('This link has closed', 'Solis will gladly send you a new one.'); } if (!r.ok) throw new Error(r.status); bytes = new Uint8Array(await r.arrayBuffer()); file = await Lock.open(key, bytes); if (!file) return words('This link has closed', 'Solis will gladly send you a new one.'); stow(shut, bytes.slice()); stowed = Promise.all([stowed, ready4()]); D = file.door; root.classList.toggle('black', D.ground === 'black'); picture = new Image(); picture.src = await fetchPicture(D.ground === 'black' ? 'onyx.jpg' : 'lapis.jpg'); await picture.decode(); }
     catch (e) { console.warn(e); words('It could not be reached', 'Your journey is there, but this device cannot reach it at the moment.', '<button type="button" class="word" data-do="again">Try again</button>'); page.addEventListener('click', b => { if (b.target.closest('[data-do=again]')) location.reload(); }); return; }
     lay(); under(); root.classList.add('laid');
     if (file.given) { if (await enter(file.given)) return; return words('This link has closed', 'Solis will gladly send you a new one.'); }
