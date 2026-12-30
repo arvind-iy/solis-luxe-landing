@@ -65,7 +65,7 @@ body, .page, .foot, .part, .part * { transition: background-color .9s, color .9s
 /* wider than tall: an open book, the stone on the left and the page on the right */
 .book .stone { position: fixed; left: 0; top: 0; width: calc(100% - var(--page)); height: 100%; } .book.opening .stone { width: 100%; } .book .page { position: fixed; right: 0; top: 0; width: var(--page); bottom: var(--foot); overflow-y: auto; z-index: 3; background: var(--ground); padding: 0 var(--margin); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .book .foot { left: auto; width: var(--page); height: var(--foot); padding: 0 var(--margin); } .book .part { padding: 45px 0 40px; } .book h1, .book h2 { font-size: 44px; line-height: 50px; } .book.small h1, .book.small h2 { font-size: 34px; line-height: 40px; } .book.small .part { padding-top: 22px; }
-.opening { overflow: hidden; } .foot::before { transition: opacity .3s; } .opening .foot::before { opacity: 0; } .opening .page, .opening .foot { will-change: transform, opacity; } .live:not(.on) .page, .live:not(.on) .foot { opacity: 0; } .live .part { opacity: 0; } .live .part:not([hidden]) { opacity: 1; }
+.opening { overflow: hidden; } .foot::before { transition: opacity .3s; } .live:not(.book):not(.moved) .foot::before, .opening .foot::before { opacity: 0; } .opening .page, .opening .foot { will-change: transform, opacity; } .live:not(.on) .page, .live:not(.on) .foot { opacity: 0; } .live .part { opacity: 0; } .live .part:not([hidden]) { opacity: 1; }
 /* a page whose places are not on the map yet */
 .mapless .stone { height: 130px; } .mapless.book .stone { height: 100%; }
 
@@ -494,8 +494,9 @@ noscript { display: block; padding: 40px 22px; }
   // sea. In mm. A coast drawn from distances keeps its thickness however near it is seen. The edge is read from the depth of the ink,
   // so it is finer than the cells.
   const OUT = Float64Array.from({ length: 256 }, (_, v) => (v === 0 ? 1e9 : Math.max(0, 0.5 - v / 255) ** 2)), EDGE = Float64Array.from({ length: 256 }, (_, v) => (v ? ((v - 1) / 400) ** 2 : 1e9));   // a cell the coast runs through is as far from it as its ink is from a half
+  // Among specks alone, with no real coast in sight, a small island is drawn as they are, with no shade and no water lines of its own.
   function field({ view, px }) {
-    const { a, w, h } = landMask(view, px, 0, true), big = landMask(view, px / 2, 9, true), far = distance(big, OUT), edge = new Uint8Array(w * h), out = new Float32Array(w * h * 2);
+    const { a, w, h } = landMask(view, px, 0, true), coasts = landMask(view, px / 2, ISLE, true), big = coasts.a.some(v => v > 127) ? landMask(view, px / 2, 9, true) : coasts, far = distance(big, OUT), edge = new Uint8Array(w * h), out = new Float32Array(w * h * 2);
     for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) { const v = a[i]; if (v > 0 && v < 255) edge[i] = 1 + (Math.abs(v - 127.5) / 127.5 * 200 | 0); else if (v && ((x && !a[i - 1]) || (x < w - 1 && !a[i + 1]) || (y && !a[i - w]) || (y < h - 1 && !a[i + w]))) edge[i] = 201; }
     const near = distance({ a: edge, w, h }, EDGE), W = big.w, H = big.h;
     for (let y = 0, i = 0; y < h; y++) { const gy = Math.min(H - 1.001, Math.max(0, (y - 0.5) / 2)), y0 = gy | 0, ty = gy - y0; for (let x = 0; x < w; x++, i++) {
@@ -631,11 +632,11 @@ const coastAt = (view, x, y) => { const c = view.cells, i = (x * 2) | 0, j = (y 
 
 /* Every name takes the nearest spot around its pin that is clear of the coast, the routes, the other names and the logo. */
 function setNames(view, spec, opt = {}) {
-  const ch = spec.change || {}, W = view.w, H = view.deep ? view.h : Math.min(view.h, 99), size = opt.size || 4.5, minor = opt.even ? size : size * 0.87;
+  const ch = spec.change || {}, held = !view.deep && view.w <= 230 && spec.canon, W = view.w, H = view.deep ? view.h : Math.min(view.h, 99), size = opt.size || 4.5, minor = opt.even ? size : size * 0.87;
   const routes = opt.lines || (spec.routes || []).flatMap(r => routeLines(view, r));
   const pins = spec.places.map((p, i) => { const [x, y] = placeOn(view, p.lon, p.lat); return { ...p, i, x, y, key: plain(p.name), label: (ch.names || {})[plain(p.name)] || p.name }; })
     .filter(p => !(ch.hidden || []).includes(p.key) && p.x > 2 && p.x < W - 1 && p.y > 2 && p.y < H - 1)
-    .sort((a, b) => b.main - a.main || b.days.length - a.days.length || a.i - b.i);
+    .sort((a, b) => b.main - a.main || (held ? (held[b.key] || []).length - (held[a.key] || []).length : b.days.length - a.days.length) || a.i - b.i);
   const kept = [];
   for (const p of pins) {   // at sea scale two towns can be one dot: it carries both names, or, when the days are numbered, the longer stay keeps it
     const q = kept.find(o => Math.hypot(o.x - p.x, o.y - p.y) < (p.days.length || o.days.length || pins.length > 6 ? 2.4 : 3.6));
@@ -655,10 +656,10 @@ function setNames(view, spec, opt = {}) {
   const side = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])), crossed = ([a, b], [c, d]) => side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b);
   const along = ([a, b], test) => { for (let i = 0; i <= 16; i++) if (test(a[0] + (b[0] - a[0]) * i / 16, a[1] + (b[1] - a[1]) * i / 16)) return true; return false; };
   const spots = p => {
-    const z = (full(p) ? size : minor) * (many ? 0.92 : 1), days = many ? '' : dayList(p.days), dw = days ? textWidth(days, z) + z * 0.3 : 0, w = textWidth(p.label, z) + dw, up = z * 0.72, down = z * 0.2, out = [];
+    const z = (full(p) || (held && p.main) ? size : minor) * (many ? 0.92 : 1), days = many ? '' : dayList(held ? held[p.key] || [] : p.days), dw = days ? textWidth(days, z) + z * 0.3 : 0, w = textWidth(p.label, z) + dw, up = z * 0.72, down = z * 0.2, out = [];
     for (const [d, dc] of reach) for (const [ax, ay, a, pref] of around) {
       const x = p.x + ax * d + (a === 'e' ? -w : a === 'm' ? -w / 2 : 0), y = p.y + (ay ? ay * d + (ay > 0 ? up : -down) : (up - down) / 2 + 0.15);
-      out.push({ x, y, w, up, down, z, days, dw, base: pref + dc });
+      out.push({ x, y, w, up, down, z, days, dw, a, base: pref + dc });
     }
     return out;
   };
@@ -685,10 +686,15 @@ function setNames(view, spec, opt = {}) {
     return c;
   };
   const set = new Map(), choose = p => { let best = null; for (const s of spots(p)) { const c = cost(p, s, [...set].filter(([q]) => q !== p).map(([, o]) => o)); if (!best || c < best.c) best = { ...s, c }; } return best; };
-  for (let round = 0; round < (many ? 7 : 4); round++) for (const p of kept) set.set(p, choose(p));
+  for (let round = 0; round < (many ? 7 : 4); round++) for (const p of kept) if (!p.mute) set.set(p, choose(p));
+  // The place is chosen for the longest form of the name; what this page says of it stands there, from the same edge.
+  if (held && !many) for (const [p, s] of set) {
+    const z = full(p) ? size : minor, days = dayList(p.days), dw = days ? textWidth(days, z) + z * 0.3 : 0, w = textWidth(p.label, z) + dw, off = s.w - w; if (Math.abs(off) < 0.01 && z === s.z) continue;
+    s.x += s.a === 'e' ? off : s.a === 'm' ? off / 2 : 0; Object.assign(s, { w, z, days, dw, up: z * 0.72, down: z * 0.2 }); s.x0 = s.x - 0.7; s.x1 = s.x + w + 0.7; s.lead = lead(p, s);
+  }
   const names = [];
   for (const p of kept) {
-    const s = set.get(p), m = view.deep ? null : (ch.moves || {})[p.key];   // a name moved by hand was moved on the pages' map
+    if (p.mute) continue; const s = set.get(p), m = view.deep ? null : (ch.moves || {})[p.key];   // a name moved by hand was moved on the pages' map
     if (m) { s.x += m[0]; s.y += m[1]; s.lead = lead(p, s); } else if (s.hard ? kept.length > 2 || !p.main : !p.main && s.c >= 60) { set.delete(p); continue; }   // no room for the name: its pin stands alone, and the page names the day
     names.push({ ...s, quiet: about && !p.here, key: p.key, label: p.label, px: p.x, py: p.y, crowded: !m && s.c >= 60 });
   }
